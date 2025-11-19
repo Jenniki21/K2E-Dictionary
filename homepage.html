@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>K2E Dictionary — Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --accent:#d12d2d;
+      --accent2:#f6c81c;
+      --glass: rgba(255,255,255,0.86);
+      --muted: #64748b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Poppins",sans-serif;
+      color:#07203a;
+      min-height:100vh;
+      background:
+        linear-gradient(180deg, rgba(3,7,18,0.28), rgba(3,7,18,0.28)),
+        url('assets/rootbridge.jpg') center/cover fixed no-repeat;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* NAV */
+    .nav{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:18px 28px;
+      backdrop-filter: blur(6px);
+    }
+    .brand{ display:flex; gap:12px; align-items:center; color:#fff; font-weight:700; }
+    .navlinks a{ color:rgba(255,255,255,0.95); text-decoration:none; margin-left:14px; font-weight:600; transition:opacity .18s;}
+    .navlinks a:hover{ opacity:0.85; transform:translateY(-2px); }
+
+    /* HERO */
+    .hero{
+      max-width:1100px;
+      margin:60px auto 40px;
+      padding:36px;
+      display:grid;
+      grid-template-columns: 1fr 380px;
+      gap:28px;
+      align-items:center;
+    }
+    .hero-card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.82));
+      border-radius:18px;
+      padding:34px;
+      box-shadow:0 12px 40px rgba(2,6,23,0.25);
+      backdrop-filter: blur(8px);
+    }
+    .hero h1{ font-family:'Merriweather',serif; font-size:2.8rem; margin:0 0 10px; color:#083047; }
+    .hero p{ color:var(--muted); margin:0 0 22px; line-height:1.45; }
+
+    .actions{ display:flex; gap:12px; flex-wrap:wrap; }
+    .btn{
+      padding:12px 18px; border-radius:12px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:10px; cursor:pointer;
+      box-shadow:0 8px 20px rgba(2,6,23,0.12); transition:transform .16s, box-shadow .16s;
+    }
+    .btn-main{ background:linear-gradient(90deg,var(--accent),var(--accent2)); color:white; border:none; }
+    .btn-outline{ background:transparent; border:2px solid rgba(255,255,255,0.12); color:white; }
+
+    .btn-main:hover{ transform:translateY(-4px); box-shadow:0 18px 30px rgba(209,45,45,0.18); }
+    .btn-outline:hover{ transform:translateY(-3px); box-shadow:0 14px 26px rgba(0,0,0,0.12); }
+
+    /* RIGHT PANEL */
+    .panel{
+      border-radius:16px;
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:stretch;
+      background: rgba(255,255,255,0.92);
+      box-shadow:0 10px 30px rgba(2,6,23,0.14);
+    }
+    .wod-title{ font-weight:700; color:#083047; }
+    .wod-word{ font-size:1.2rem; color:var(--accent); margin-top:6px; }
+
+    /* FEATURES */
+    .features{ display:flex; gap:12px; margin-top:22px; flex-wrap:wrap; }
+    .feature{ background:white; padding:12px 14px; border-radius:12px; box-shadow:0 8px 20px rgba(2,6,23,0.06); flex:1; min-width:160px; }
+
+    footer{ max-width:1100px; margin:36px auto; text-align:center; color:rgba(255,255,255,0.95); font-size:0.95rem; padding-bottom:40px; }
+
+    /* responsive */
+    @media (max-width:940px){
+      .hero{ grid-template-columns:1fr; padding:20px; margin:40px 16px; }
+      .panel{ order:-1; }
+      .hero h1{ font-size:2.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden><circle cx="12" cy="12" r="10" fill="#fff" opacity="0.12"/><path d="M6 12c2-4 6-4 8 0 1.5 3 5 3 6 0" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <div style="color:white">Khasi ↔ English</div>
+    </div>
+    <nav class="navlinks">
+      <a href="homepage.html">Home</a>
+      <a href="dic.html">Dictionary</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </header>
+
+  <main class="hero">
+    <section class="hero-card">
+      <h1>Preserve Khasi — one word at a time</h1>
+      <p>Explore Khasi vocabulary, cultural notes, and living words from the hills of Meghalaya. Search, listen, and save your favourite words — all in one place.</p>
+
+      <div class="actions">
+        <a class="btn btn-main" href="dic.html">Explore Dictionary →</a>
+        <a class="btn btn-outline" href="register.html">Create Account</a>
+      </div>
+
+      <div class="features" style="margin-top:22px;">
+        <div class="feature"><strong>Audio</strong><div style="color:var(--muted)">Listen to Khasi pronunciations</div></div>
+        <div class="feature"><strong>Word of the day</strong><div style="color:var(--muted)">Daily cultural highlight</div></div>
+        <div class="feature"><strong>Offline</strong><div style="color:var(--muted)">Save favorites locally</div></div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div>
+        <div class="wod-title">Word of the Day</div>
+        <div class="wod-word" id="wod">Ka sngi — Day</div>
+        <div style="color:var(--muted); margin-top:8px; font-size:0.95rem">A small daily note about Khasi culture and usage.</div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <a class="btn btn-main" href="dic.html">Open Dictionary</a>
+      </div>
+    </aside>
+  </main>
+
+  <footer>© <span id="year"></span> K2E Dictionary — Inspired by Khasi culture</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  // Optional: you can set WOD dynamically from dic.html later
+</script>
+</body>
+</html>

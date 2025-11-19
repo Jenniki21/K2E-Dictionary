@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>K2E Dictionary</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Merriweather:wght@700&display=swap" rel="stylesheet"/>
+
+  <style>
+  :root {
+    --accent: #e23e57;
+    --accent2: #ffc93c;
+    --accent3: #008080;
+    --text: #1e293b;
+    --light: #ffffff;
+    --card-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+ body {
+    font-family: 'Poppins', sans-serif;
+    color: var(--text);
+    background: url('https://images.unsplash.com/photo-1601298379148-0f2f3021b9e4?auto=format&fit=crop&w=1600&q=80') no-repeat center center fixed;
+    background-size: cover;
+    backdrop-filter: blur(0px);
+    overflow-x: hidden;
+    position: relative;
+  }
+/* overlay to make text readable */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(4px);
+    z-index: -1;
+  }
+
+  main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 30px 20px 100px;
+  }
+
+  header {
+    background: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    padding: 80px 20px;
+    border-radius: 22px;
+    color: white;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+  }
+
+  header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, rgba(0,0,0,0.6), rgba(0,0,0,0.4));
+  }
+
+  header h1, header p {
+    position: relative;
+    z-index: 2;
+  }
+
+  header h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 2.8rem;
+    letter-spacing: 1px;
+  }
+
+  #wordOfTheDay {
+    text-align: center;
+    margin: 40px auto;
+    font-size: 1.1rem;
+    background: rgba(255, 255, 255, 0.95);
+    border-left: 6px solid var(--accent);
+    padding: 18px;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(8px);
+    max-width: 600px;
+    transition: transform 0.3s ease;
+  }
+
+  #wordOfTheDay:hover {
+    transform: translateY(-4px);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+  }
+
+  input, select {
+    flex: 1;
+    padding: 12px 14px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    font-size: 16px;
+    background: var(--light);
+    transition: 0.3s ease;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent3);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(43,116,216,0.2);
+  }
+
+  .word-card {
+    background: rgba(255,255,255,0.9);
+    margin: 12px 0;
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .word-card:hover {
+    transform: translateY(-4px);
+    background: rgba(255,255,255,1);
+  }
+
+  .khasi {
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: var(--accent);
+  }
+
+  .english {
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .category {
+    background: var(--accent3);
+    color: white;
+    font-size: 0.8rem;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+
+  mark {
+    background: #fff176;
+    padding: 0 2px;
+    font-weight: bold;
+  }
+
+  footer {
+     text-align: center;
+    margin-top: 80px;
+    color: #fff;
+    font-size: 0.9rem;
+    padding: 20px;
+    background: linear-gradient(120deg, var(--accent3), var(--accent));
+    border-radius: 18px;
+    box-shadow: var(--card-shadow);
+  }
+
+  @media (max-width: 600px) {
+    header { border-radius: 0; }
+    h1 { font-size: 2rem; }
+    .word-card { flex-direction: column; align-items: flex-start; }
+  }
+  
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>K2E Dictionary</h1>
+      <p>Discover the beauty of the Khasi language 🌿</p>
+    </header>
+
+    <div id="wordOfTheDay"></div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="🔍 Type Khasi or English word..." onkeyup="filterWords()" />
+      <select id="categorySelect" onchange="filterWords()">
+        <option value="">All Categories</option>
+        <option value="Pronoun">Pronouns</option>
+        <option value="Greeting">Greetings</option>
+        <option value="Family">Family</option>
+        <option value="Action">Actions</option>
+        <option value="Time">Time</option>
+        <option value="Nature">Nature</option>
+        <option value="Food">Food</option>
+        <option value="Phrase">Phrases</option>
+        <option value="Daily Life">Daily Life</option>
+      </select>
+    </div>
+
+
+  <!-- DICTIONARY OUTPUT -->
+  <div id="dictionaryContainer"></div>
+
+  <footer>Made with ❤️ to preserve Khasi language and culture.</footer>
+
+<script>
+/* ------------------------
+   DICTIONARY DATA
+------------------------ */
+    const dictionary = [
+  // -- Pronouns --
+  { khasi: "Nga", english: "I / Me", category: "Pronoun" },
+  { khasi: "Phi", english: "You (formal)", category: "Pronoun" },
+  { khasi: "Me", english: "You (informal)", category: "Pronoun" },
+  { khasi: "Ngi", english: "We", category: "Pronoun" },
+  { khasi: "Ki", english: "They", category: "Pronoun" },
+  { khasi: "Ka", english: "She", category: "Pronoun" },
+  { khasi: "U", english: "He", category: "Pronoun" },
+  { khasi: "Ka jong ka", english: "Hers", category: "Pronoun" },
+  { khasi: "U jong u", english: "His", category: "Pronoun" },
+  { khasi: "Ki jong ki", english: "Theirs", category: "Pronoun" },
+  { khasi: "Nga la", english: "I have", category: "Pronoun" },
+  { khasi: "Phi long", english: "You are", category: "Pronoun" },
+  { khasi: "Ka jong phi", english: "Yours", category: "Pronoun" },
+  { khasi: "U hi", english: "He himself", category: "Pronoun" },
+  { khasi: "Ka hi", english: "She herself", category: "Pronoun" },
+
+  // -- Greetings & Phrases --
+  { khasi: "Khublei", english: "Thank you", category: "Greeting" },
+  { khasi: "Kumno?", english: "How are you?", category: "Greeting" },
+  { khasi: "Sngewbha", english: "Please", category: "Greeting" },
+  { khasi: "Khublei shibun", english: "Thank you very much", category: "Greeting" },
+  { khasi: "Sngewbha wan", english: "You're welcome", category: "Greeting" },
+  { khasi: "To ai khublei", english: "Say thanks", category: "Greeting" },
+  { khasi: "Phi long kumno?", english: "How are you doing?", category: "Greeting" },
+  { khasi: "Ka burom", english: "Respect", category: "Phrase" },
+  { khasi: "Ka jingïasoh", english: "Relationship", category: "Phrase" },
+  { khasi: "Shisha", english: "Truly", category: "Phrase" },
+  { khasi: "Hooid", english: "Yes", category: "Phrase" },
+  { khasi: "Em", english: "No", category: "Phrase" },
+  { khasi: "Nga dap da ka jingkmen", english: "I am happy", category: "Phrase" },
+  { khasi: "Shisien pat", english: "Once again", category: "Phrase" },
+
+  // -- Family --
+  { khasi: "Ka Mei", english: "Mother", category: "Family" },
+  { khasi: "U Kpa", english: "Father", category: "Family" },
+  { khasi: "Ka Kmie rangbah", english: "Elder Aunt", category: "Family" },
+  { khasi: "U Kñi", english: "Maternal Uncle", category: "Family" },
+  { khasi: "Ka Khun kynthei", english: "Daughter", category: "Family" },
+  { khasi: "U Khun", english: "Son", category: "Family" },
+  { khasi: "Ka Kur", english: "Clan", category: "Family" },
+  { khasi: "Ka tngiang", english: "Sister-in-law", category: "Family" },
+  { khasi: "U pyrsa", english: "Nephew", category: "Family" },
+  { khasi: "Ka pyrsa", english: "Niece", category: "Family" },
+  { khasi: "U kurim", english: "Husband", category: "Family" },
+  { khasi: "Ka kurim", english: "Wife", category: "Family" },
+
+  // -- Time --
+  { khasi: "Ka sngi", english: "Day", category: "Time" },
+  { khasi: "Ka miet", english: "Night", category: "Time" },
+  { khasi: "Mynta ka sngi", english: "Today", category: "Time" },
+  { khasi: "Shuwa", english: "Before", category: "Time" },
+  { khasi: "Ka por", english: "Time / Hour", category: "Time" },
+  { khasi: "La dep mynta", english: "Just now", category: "Time" },
+  { khasi: "Ka step", english: "Morning", category: "Time" },
+  { khasi: "Ka janmiet", english: "Evening", category: "Time" },
+  { khasi: "Ka sngi Thohdieng", english: "Friday", category: "Time" },
+  { khasi: "Ka sngi U Blei", english: "Sunday", category: "Time" },
+
+  // -- Action --
+  { khasi: "Bam", english: "Eat", category: "Action" },
+  { khasi: "Dih", english: "Drink", category: "Action" },
+  { khasi: "Iaid", english: "Walk", category: "Action" },
+  { khasi: "Pule", english: "Study / Read", category: "Action" },
+  { khasi: "Tip", english: "Know", category: "Action" },
+  { khasi: "Bthah", english: "Command", category: "Action" },
+  { khasi: "Pynkhreh", english: "Prepare", category: "Action" },
+  { khasi: "Iathuh", english: "Tell", category: "Action" },
+  { khasi: "Iohi", english: "See", category: "Action" },
+  { khasi: "Shong", english: "Sit", category: "Action" },
+  { khasi: "Iap", english: "Die", category: "Action" },
+  { khasi: "Shem", english: "Find", category: "Action" },
+  { khasi: "Sngap", english: "Listen", category: "Action" },
+
+  // -- Numbers --
+  { khasi: "We", english: "One", category: "Number" },
+  { khasi: "Ar", english: "Two", category: "Number" },
+  { khasi: "Lai", english: "Three", category: "Number" },
+  { khasi: "Saw", english: "Four", category: "Number" },
+  { khasi: "San", english: "Five", category: "Number" },
+
+  // -- Nature --
+  { khasi: "Ka mariang", english: "Nature", category: "Nature" },
+  { khasi: "Ka Wah", english: "River", category: "Nature" },
+  { khasi: "U slap", english: "Rain", category: "Nature" },
+  { khasi: "Ka sngi (sun)", english: "Sun", category: "Nature" },
+  { khasi: "Ka lum", english: "Mountain", category: "Nature" },
+  { khasi: "Ka lyer", english: "Air / Wind", category: "Nature" },
+  { khasi: "Ka mariang kaba khuid", english: "Clean environment", category: "Nature" },
+  { khasi: "U lum", english: "Hill", category: "Nature" },
+  { khasi: "Ka bneng", english: "Sky", category: "Nature" },
+  { khasi: "Ka khyndew", english: "Soil", category: "Nature" },
+
+  // -- Food --
+  { khasi: "Ja", english: "Rice", category: "Food" },
+  { khasi: "Doh", english: "Meat", category: "Food" },
+  { khasi: "Doh sniang", english: "Pork", category: "Food" },
+  { khasi: "Doh masi", english: "Beef", category: "Food" },
+  { khasi: "Ka kwai", english: "Betel nut", category: "Food" },
+  { khasi: "U pathaw", english: "Papaya", category: "Food" },
+  { khasi: "Ka syor", english: "Gravy", category: "Food" },
+  { khasi: "Ka jhur stem", english: "Cabbage", category: "Food" },
+  { khasi: "Ka wait", english: "Knife (for cooking)", category: "Food" },
+  { khasi: "Ka doh syiar", english: "Chicken", category: "Food" },
+
+  // -- Daily Life --
+  { khasi: "Ka iing", english: "House", category: "Daily Life" },
+  { khasi: "Ka syngkieh", english: "Pillow", category: "Daily Life" },
+  { khasi: "Ka pliang", english: "Plate", category: "Daily Life" },
+  { khasi: "Ka shang", english: "Frying pan", category: "Daily Life" },
+  { khasi: "Ka kti", english: "Hand", category: "Daily Life" },
+  { khasi: "Ka kjat", english: "Leg", category: "Daily Life" },
+  { khasi: "Ka tyllai", english: "Broom", category: "Daily Life" },
+  { khasi: "Ka thlong", english: "Basket", category: "Daily Life" },
+  { khasi: "Ka dieng", english: "Tree / Wood", category: "Daily Life" },
+  { khasi: "Ka syrtap", english: "Roof", category: "Daily Life" },
+
+  // -- Pronouns --
+  { khasi: "Nga", english: "I / Me", category: "Pronoun" },
+  { khasi: "Phi", english: "You (formal)", category: "Pronoun" },
+  { khasi: "Me", english: "You (informal)", category: "Pronoun" },
+  { khasi: "Ngi", english: "We", category: "Pronoun" },
+  { khasi: "Ki", english: "They", category: "Pronoun" },
+  { khasi: "Ka", english: "She", category: "Pronoun" },
+  { khasi: "U", english: "He", category: "Pronoun" },
+  { khasi: "Ka jong ka", english: "Hers", category: "Pronoun" },
+  { khasi: "U jong u", english: "His", category: "Pronoun" },
+  { khasi: "Ki jong ki", english: "Theirs", category: "Pronoun" },
+  { khasi: "Nga la", english: "I have", category: "Pronoun" },
+  { khasi: "Phi long", english: "You are", category: "Pronoun" },
+  { khasi: "Ka jong phi", english: "Yours", category: "Pronoun" },
+  { khasi: "U hi", english: "He himself", category: "Pronoun" },
+  { khasi: "Ka hi", english: "She herself", category: "Pronoun" },
+
+  // -- Greetings & Phrases --
+  { khasi: "Khublei", english: "Thank you", category: "Greeting" },
+  { khasi: "Kumno?", english: "How are you?", category: "Greeting" },
+  { khasi: "Sngewbha", english: "Please", category: "Greeting" },
+  { khasi: "Khublei shibun", english: "Thank you very much", category: "Greeting" },
+  { khasi: "Sngewbha wan", english: "You're welcome", category: "Greeting" },
+  { khasi: "To ai khublei", english: "Say thanks", category: "Greeting" },
+  { khasi: "Phi long kumno?", english: "How are you doing?", category: "Greeting" },
+  { khasi: "Ka burom", english: "Respect", category: "Phrase" },
+  { khasi: "Ka jingïasoh", english: "Relationship", category: "Phrase" },
+  { khasi: "Shisha", english: "Truly", category: "Phrase" },
+  { khasi: "Hooid", english: "Yes", category: "Phrase" },
+  { khasi: "Em", english: "No", category: "Phrase" },
+  { khasi: "Nga dap da ka jingkmen", english: "I am happy", category: "Phrase" },
+  { khasi: "Shisien pat", english: "Once again", category: "Phrase" },
+
+  // -- Family --
+  { khasi: "Ka Mei", english: "Mother", category: "Family" },
+  { khasi: "U Kpa", english: "Father", category: "Family" },
+  { khasi: "Ka Kmie rangbah", english: "Elder Aunt", category: "Family" },
+  { khasi: "U Kñi", english: "Maternal Uncle", category: "Family" },
+  { khasi: "Ka Khun kynthei", english: "Daughter", category: "Family" },
+  { khasi: "U Khun", english: "Son", category: "Family" },
+  { khasi: "Ka Kur", english: "Clan", category: "Family" },
+  { khasi: "Ka tngiang", english: "Sister-in-law", category: "Family" },
+  { khasi: "U pyrsa", english: "Nephew", category: "Family" },
+  { khasi: "Ka pyrsa", english: "Niece", category: "Family" },
+  { khasi: "U kurim", english: "Husband", category: "Family" },
+  { khasi: "Ka kurim", english: "Wife", category: "Family" },
+
+  // -- Time --
+  { khasi: "Ka sngi", english: "Day", category: "Time" },
+  { khasi: "Ka miet", english: "Night", category: "Time" },
+  { khasi: "Mynta ka sngi", english: "Today", category: "Time" },
+  { khasi: "Shuwa", english: "Before", category: "Time" },
+  { khasi: "Ka por", english: "Time / Hour", category: "Time" },
+  { khasi: "La dep mynta", english: "Just now", category: "Time" },
+  { khasi: "Ka step", english: "Morning", category: "Time" },
+  { khasi: "Ka janmiet", english: "Evening", category: "Time" },
+  { khasi: "Ka sngi Thohdieng", english: "Friday", category: "Time" },
+  { khasi: "Ka sngi U Blei", english: "Sunday", category: "Time" },
+
+  // -- Action --
+  { khasi: "Bam", english: "Eat", category: "Action" },
+  { khasi: "Dih", english: "Drink", category: "Action" },
+  { khasi: "Iaid", english: "Walk", category: "Action" },
+  { khasi: "Pule", english: "Study / Read", category: "Action" },
+  { khasi: "Tip", english: "Know", category: "Action" },
+  { khasi: "Bthah", english: "Command", category: "Action" },
+  { khasi: "Pynkhreh", english: "Prepare", category: "Action" },
+  { khasi: "Iathuh", english: "Tell", category: "Action" },
+  { khasi: "Iohi", english: "See", category: "Action" },
+  { khasi: "Shong", english: "Sit", category: "Action" },
+  { khasi: "Iap", english: "Die", category: "Action" },
+  { khasi: "Shem", english: "Find", category: "Action" },
+  { khasi: "Sngap", english: "Listen", category: "Action" },
+
+  // -- Numbers --
+  { khasi: "We", english: "One", category: "Number" },
+  { khasi: "Ar", english: "Two", category: "Number" },
+  { khasi: "Lai", english: "Three", category: "Number" },
+  { khasi: "Saw", english: "Four", category: "Number" },
+  { khasi: "San", english: "Five", category: "Number" },
+  { khasi: "Hynriew", english: "Six", category: "Number" },
+  { khasi: "Hynñiew", english: "Seven", category: "Number" },
+  { khasi: "Phra", english: "Eight", category: "Number" },
+  { khasi: "Khyndai", english: "Nine", category: "Number" },
+  { khasi: "Shiphew", english: "Ten", category: "Number" },
+
+  // -- Nature --
+  { khasi: "Ka mariang", english: "Nature", category: "Nature" },
+  { khasi: "Ka Wah", english: "River", category: "Nature" },
+  { khasi: "U slap", english: "Rain", category: "Nature" },
+  { khasi: "Ka sngi", english: "Sun", category: "Nature" },
+  { khasi: "Ka lum", english: "Mountain", category: "Nature" },
+  { khasi: "Ka lyer", english: "Air / Wind", category: "Nature" },
+  { khasi: "Ka mariang kaba khuid", english: "Clean environment", category: "Nature" },
+  { khasi: "U lum", english: "Hill", category: "Nature" },
+  { khasi: "Ka bneng", english: "Sky", category: "Nature" },
+  { khasi: "Ka khyndew", english: "Soil", category: "Nature" },
+  { khasi: "Ka dieng", english: "Tree", category: "Nature" },
+  { khasi: "U symbai", english: "Seed", category: "Nature" },
+  { khasi: "Ka syntiew", english: "Flower", category: "Nature" },
+  { khasi: "Ka jri", english: "Grass", category: "Nature" },
+
+  // -- Colors --
+  { khasi: "Rupa", english: "Silver", category: "Color" },
+  { khasi: "Rngi saw", english: "Yellow", category: "Color" },
+  { khasi: "Rngi stem", english: "Green", category: "Color" },
+  { khasi: "Rngi synñiang", english: "Red", category: "Color" },
+  { khasi: "Rngi sdad", english: "Blue", category: "Color" },
+  { khasi: "Duh rngi", english: "Dark", category: "Color" },
+  { khasi: "Rngi phyrnai", english: "Bright", category: "Color" },
+  { khasi: "Rngi lieh", english: "White", category: "Color" },
+  { khasi: "Rngi stem lieh", english: "Light green", category: "Color" },
+
+  // -- Emotions --
+  { khasi: "Ka jingkmen", english: "Happiness", category: "Emotion" },
+  { khasi: "Ka jingisnei", english: "Kindness", category: "Emotion" },
+  { khasi: "Ka jingbitar", english: "Anger", category: "Emotion" },
+  { khasi: "Ka jingsngewsynei", english: "Compassion", category: "Emotion" },
+  { khasi: "Ka jingbymman", english: "Sadness", category: "Emotion" },
+  { khasi: "Ka jingkmen kaba khraw", english: "Great joy", category: "Emotion" },
+
+  // -- Animals --
+  { khasi: "U syiar", english: "Chicken", category: "Animal" },
+  { khasi: "U sniang", english: "Pig", category: "Animal" },
+  { khasi: "U masi", english: "Cow", category: "Animal" },
+  { khasi: "U ksew", english: "Dog", category: "Animal" },
+  { khasi: "Ka miaw", english: "Cat", category: "Animal" },
+  { khasi: "U dum", english: "Elephant", category: "Animal" },
+  { khasi: "U sim", english: "Bird", category: "Animal" },
+  { khasi: "U khla", english: "Tiger", category: "Animal" },
+  { khasi: "U rait", english: "Fish", category: "Animal" },
+
+  // -- Places --
+  { khasi: "Ka shnong", english: "Village", category: "Place" },
+  { khasi: "Ka ïingmane", english: "Church", category: "Place" },
+  { khasi: "Ka skul", english: "School", category: "Place" },
+  { khasi: "Ka jaka rep", english: "Farm", category: "Place" },
+  { khasi: "Ka surok", english: "Road", category: "Place" },
+  { khasi: "Ka nongbah", english: "Town", category: "Place" },
+  { khasi: "Ka them", english: "Valley", category: "Place" },
+  { khasi: "Ka jaka sah", english: "House / Home", category: "Place" },
+
+  // -- Body Parts --
+  { khasi: "Ka khlieh", english: "Head", category: "Body Part" },
+  { khasi: "Ka kti", english: "Hand", category: "Body Part" },
+  { khasi: "Ka kjat", english: "Leg", category: "Body Part" },
+  { khasi: "Ka khmut", english: "Eye", category: "Body Part" },
+  { khasi: "Ka shyntur", english: "Mouth", category: "Body Part" },
+  { khasi: "Ka klong", english: "Nose", category: "Body Part" },
+  { khasi: "Ka snam", english: "Blood", category: "Body Part" },
+
+  // -- School Items --
+  { khasi: "Ka kot", english: "Book", category: "School Item" },
+  { khasi: "Ka sla", english: "Paper", category: "School Item" },
+  { khasi: "Ka pensil", english: "Pencil", category: "School Item" },
+  { khasi: "Ka kyllon", english: "Pen", category: "School Item" },
+  { khasi: "Ka meja", english: "Table", category: "School Item" },
+  { khasi: "Ka khet", english: "Chair", category: "School Item" },
+
+  // -- Festivals & Culture --
+  { khasi: "Ka Shad Suk Mynsiem", english: "Dance of Peaceful Heart", category: "Festival" },
+  { khasi: "Ka Behdeinkhlam", english: "Festival of Driving Away Plague", category: "Festival" },
+  { khasi: "Ka Chad Sukra", english: "Spring Festival", category: "Festival" },
+
+  // -- Daily Life --
+  { khasi: "Ka iing", english: "House", category: "Daily Life" },
+  { khasi: "Ka syngkieh", english: "Pillow", category: "Daily Life" },
+  { khasi: "Ka pliang", english: "Plate", category: "Daily Life" },
+  { khasi: "Ka shang", english: "Frying pan", category: "Daily Life" },
+  { khasi: "Ka tyllai", english: "Broom", category: "Daily Life" },
+  { khasi: "Ka thlong", english: "Basket", category: "Daily Life" },
+  { khasi: "Ka syrtap", english: "Roof", category: "Daily Life" },
+  { khasi: "Ka dieng", english: "Wood / Tree", category: "Daily Life" },
+// --- EXTENDED KHASI DICTIONARY ---
+
+// -- More Nature --
+{ khasi: "Ka wah Umngot", english: "Umngot River", category: "Nature" },
+{ khasi: "Ka dewthied", english: "Fog / Mist", category: "Nature" },
+{ khasi: "Ka lyer jynjar", english: "Cool breeze", category: "Nature" },
+{ khasi: "Ka jingkieng", english: "Bridge", category: "Nature" },
+{ khasi: "Ka sla dieng", english: "Leaf", category: "Nature" },
+{ khasi: "Ka lumsohpetbneng", english: "Sohpetbneng peak", category: "Nature" },
+{ khasi: "Ka wah khasi", english: "Khasi waterfall", category: "Nature" },
+{ khasi: "Ka um", english: "Water", category: "Nature" },
+{ khasi: "Ka ding", english: "Fire", category: "Nature" },
+
+// -- Emotions (expanded) --
+{ khasi: "Ka jingbymhun", english: "Disappointment", category: "Emotion" },
+{ khasi: "Ka jingsngewsynei", english: "Sympathy", category: "Emotion" },
+{ khasi: "Ka jingieit", english: "Love", category: "Emotion" },
+{ khasi: "Ka jingartatien", english: "Doubt", category: "Emotion" },
+{ khasi: "Ka jingsngewsyier", english: "Peace", category: "Emotion" },
+{ khasi: "Ka jingpyrkhat", english: "Thought", category: "Emotion" },
+{ khasi: "Ka jingjop", english: "Victory", category: "Emotion" },
+{ khasi: "Ka jingpynkynthei", english: "Pride", category: "Emotion" },
+
+// -- Occupations --
+{ khasi: "U nongshna", english: "Carpenter", category: "Occupation" },
+{ khasi: "Ka nongri masi", english: "Dairy farmer", category: "Occupation" },
+{ khasi: "U nongdie", english: "Shopkeeper", category: "Occupation" },
+{ khasi: "Ka nongpule", english: "Student", category: "Occupation" },
+{ khasi: "U nonghikai", english: "Teacher", category: "Occupation" },
+{ khasi: "Ka nongbylla", english: "Worker", category: "Occupation" },
+{ khasi: "U nongniah", english: "Driver", category: "Occupation" },
+{ khasi: "U nongiaruh", english: "Farmer", category: "Occupation" },
+{ khasi: "U nongshad", english: "Dancer", category: "Occupation" },
+{ khasi: "Ka nongthoh", english: "Writer", category: "Occupation" },
+
+// -- Transportation --
+{ khasi: "Ka kali", english: "Car", category: "Transport" },
+{ khasi: "Ka lieng", english: "Plane", category: "Transport" },
+{ khasi: "Ka jingiaid kjat", english: "Walking", category: "Transport" },
+{ khasi: "Ka kali die jingdie", english: "Truck", category: "Transport" },
+{ khasi: "Ka trok", english: "Bus", category: "Transport" },
+{ khasi: "Ka jingkieng lyer", english: "Bridge in the sky", category: "Transport" },
+{ khasi: "U nongniah kali", english: "Driver", category: "Transport" },
+{ khasi: "Ka lieng um", english: "Boat", category: "Transport" },
+
+// -- Festivals & Traditions (expanded) --
+{ khasi: "Ka Behdeinkhlam", english: "Festival of Driving Away Evil", category: "Festival" },
+{ khasi: "Ka Shad Suk Mynsiem", english: "Dance of Peaceful Heart", category: "Festival" },
+{ khasi: "Ka Chad Sukra", english: "Spring Dance", category: "Festival" },
+{ khasi: "Ka Nongkrem Dance", english: "Thanksgiving dance to Goddess Ka Blei Synshar", category: "Festival" },
+{ khasi: "Ka Shad Nongkrem", english: "Royal Dance of Nongkrem", category: "Festival" },
+{ khasi: "Ka Pomblang", english: "Goat Sacrifice Festival", category: "Festival" },
+
+// -- Objects --
+{ khasi: "Ka tula", english: "Cane basket", category: "Object" },
+{ khasi: "Ka shangbam", english: "Table for eating", category: "Object" },
+{ khasi: "Ka diengkhong", english: "Wooden stick", category: "Object" },
+{ khasi: "Ka diengbah", english: "Big log", category: "Object" },
+{ khasi: "Ka shnat", english: "Mat", category: "Object" },
+{ khasi: "Ka phain", english: "Cloth", category: "Object" },
+{ khasi: "Ka riam", english: "Dress / Clothing", category: "Object" },
+{ khasi: "Ka syntiew", english: "Flower", category: "Object" },
+{ khasi: "Ka pla", english: "Bag", category: "Object" },
+
+// -- Animals (extended) --
+{ khasi: "U syiar", english: "Rooster", category: "Animal" },
+{ khasi: "Ka miaw", english: "Cat", category: "Animal" },
+{ khasi: "U masi", english: "Cow", category: "Animal" },
+{ khasi: "U sniang", english: "Pig", category: "Animal" },
+{ khasi: "U ksew", english: "Dog", category: "Animal" },
+{ khasi: "U dum", english: "Elephant", category: "Animal" },
+{ khasi: "Ka syntiew khasi", english: "Butterfly", category: "Animal" },
+{ khasi: "U khla", english: "Tiger", category: "Animal" },
+{ khasi: "U syiar jynjar", english: "Peacock", category: "Animal" },
+{ khasi: "U khla tyrpait", english: "Leopard", category: "Animal" },
+{ khasi: "Ka dohkit", english: "Ant", category: "Animal" },
+{ khasi: "Ka dieng khlaw", english: "Forest tree (home to animals)", category: "Animal" },
+
+// -- Verbs (Actions expanded) --
+{ khasi: "Pynbeit", english: "Fix", category: "Action" },
+{ khasi: "Pynbna", english: "Announce", category: "Action" },
+{ khasi: "Pynjied", english: "Choose", category: "Action" },
+{ khasi: "Thoh", english: "Write", category: "Action" },
+{ khasi: "Kren", english: "Speak", category: "Action" },
+{ khasi: "Ioh", english: "Get / Receive", category: "Action" },
+{ khasi: "Leit", english: "Go", category: "Action" },
+{ khasi: "Wan", english: "Come", category: "Action" },
+{ khasi: "Pyniaid", english: "Run / Drive", category: "Action" },
+{ khasi: "Ai", english: "Give", category: "Action" },
+{ khasi: "Shim", english: "Take", category: "Action" },
+{ khasi: "Leh", english: "Do / Make", category: "Action" },
+
+// -- Adjectives --
+{ khasi: "Ba itynnad", english: "Beautiful", category: "Adjective" },
+{ khasi: "Ba jyrngam", english: "Deep", category: "Adjective" },
+{ khasi: "Ba khraw", english: "Big / Great", category: "Adjective" },
+{ khasi: "Ba rit", english: "Small / Little", category: "Adjective" },
+{ khasi: "Ba tynrai", english: "Original", category: "Adjective" },
+{ khasi: "Ba khuid", english: "Clean", category: "Adjective" },
+{ khasi: "Ba shyrkhei", english: "Dangerous", category: "Adjective" },
+{ khasi: "Ba phyrnai", english: "Bright", category: "Adjective" },
+{ khasi: "Ba sngewtynnad", english: "Nice / Pleasant", category: "Adjective" },
+{ khasi: "Ba khraw bha", english: "Very large", category: "Adjective" },
+{ khasi: "Ba rem", english: "Tall", category: "Adjective" },
+{ khasi: "Ba heh", english: "Big", category: "Adjective" },
+{ khasi: "Ba dap", english: "Full", category: "Adjective" },
+{ khasi: "Ba thiah", english: "Sleepy", category: "Adjective" },
+
+// -- Weather --
+{ khasi: "Ka slap", english: "Rain", category: "Weather" },
+{ khasi: "Ka jingum", english: "Fog", category: "Weather" },
+{ khasi: "Ka jingsdang", english: "Sunlight", category: "Weather" },
+{ khasi: "Ka jingjylliew", english: "Cloud", category: "Weather" },
+{ khasi: "Ka lyer kaba sngap", english: "Breeze", category: "Weather" },
+{ khasi: "Ka them sngi", english: "Sunrise", category: "Weather" },
+{ khasi: "Ka jinghap slap", english: "Rainfall", category: "Weather" },
+{ khasi: "Ka jingshlei um", english: "Flood", category: "Weather" },
+{ khasi: "Ka jingpang khriat", english: "Storm", category: "Weather" },
+// -- More Animals & Birds --
+{ khasi: "U syiar", english: "Rooster / Chicken", category: "Animal" },
+{ khasi: "Ka miaw", english: "Cat", category: "Animal" },
+{ khasi: "U masi", english: "Cow", category: "Animal" },
+{ khasi: "U sniang", english: "Pig", category: "Animal" },
+{ khasi: "U ksew", english: "Dog", category: "Animal" },
+{ khasi: "U dum", english: "Elephant", category: "Animal" },
+{ khasi: "U khla", english: "Tiger", category: "Animal" },
+{ khasi: "U khla tyrpait", english: "Leopard", category: "Animal" },
+{ khasi: "Ka dohkit", english: "Ant", category: "Animal" },
+{ khasi: "Ka syntiew khasi", english: "Butterfly", category: "Animal" },
+{ khasi: "U sim", english: "Bird", category: "Animal" },
+{ khasi: "U sim saw", english: "Parrot", category: "Animal" },
+{ khasi: "U khoh", english: "Owl", category: "Animal" },
+{ khasi: "U thlen", english: "Mythical serpent", category: "Animal" },
+{ khasi: "Ka doh kiang", english: "Spider", category: "Animal" },
+{ khasi: "Ka masi khlaw", english: "Bison", category: "Animal" },
+{ khasi: "Ka pyrthat", english: "Thunder (spirit)", category: "Nature" },
+
+// -- Places --
+{ khasi: "Ka shnong", english: "Village", category: "Place" },
+{ khasi: "Ka sor", english: "Town / City", category: "Place" },
+{ khasi: "Ka shnongpdeng", english: "Upper village", category: "Place" },
+{ khasi: "Ka shnongrim", english: "Lower village", category: "Place" },
+{ khasi: "Ka iingmane", english: "Church", category: "Place" },
+{ khasi: "Ka jaka rep", english: "Farm", category: "Place" },
+{ khasi: "Ka jaka kynshew", english: "Market", category: "Place" },
+{ khasi: "Ka shnongbah", english: "Capital", category: "Place" },
+{ khasi: "Ka lum jri", english: "Jaintia Hills", category: "Place" },
+{ khasi: "Ka lum khasi", english: "Khasi Hills", category: "Place" },
+{ khasi: "Ka lum garo", english: "Garo Hills", category: "Place" },
+{ khasi: "Ka shnong Mawlynnong", english: "Mawlynnong village", category: "Place" },
+{ khasi: "Ka shnong Sohra", english: "Cherrapunjee", category: "Place" },
+{ khasi: "Ka shnong Dawki", english: "Dawki town", category: "Place" },
+
+// -- Colors --
+{ khasi: "U saw", english: "Yellow", category: "Color" },
+{ khasi: "U rmen", english: "Red", category: "Color" },
+{ khasi: "U stem", english: "Green", category: "Color" },
+{ khasi: "U iong", english: "Black", category: "Color" },
+{ khasi: "U phlang", english: "Grass green", category: "Color" },
+{ khasi: "U blei", english: "White", category: "Color" },
+{ khasi: "U synran", english: "Blue", category: "Color" },
+{ khasi: "U rong", english: "Colour / Dye", category: "Color" },
+
+// -- Body Parts --
+{ khasi: "Ka khmat", english: "Eye", category: "Body" },
+{ khasi: "Ka snam", english: "Blood", category: "Body" },
+{ khasi: "Ka klong", english: "Neck", category: "Body" },
+{ khasi: "Ka kti", english: "Hand", category: "Body" },
+{ khasi: "Ka kjat", english: "Leg", category: "Body" },
+{ khasi: "Ka shyntur", english: "Mouth", category: "Body" },
+{ khasi: "Ka khmut", english: "Nose", category: "Body" },
+{ khasi: "Ka snieh", english: "Skin", category: "Body" },
+{ khasi: "Ka met", english: "Body", category: "Body" },
+{ khasi: "Ka shadem", english: "Shoulder", category: "Body" },
+{ khasi: "Ka klad", english: "Ear", category: "Body" },
+{ khasi: "Ka jrong", english: "Hair", category: "Body" },
+{ khasi: "Ka kylliang", english: "Forehead", category: "Body" },
+
+// -- Common Objects --
+{ khasi: "Ka syntiew", english: "Flower", category: "Object" },
+{ khasi: "Ka dieng", english: "Tree", category: "Object" },
+{ khasi: "Ka sharak", english: "Lamp", category: "Object" },
+{ khasi: "Ka tyngshop", english: "Shop", category: "Object" },
+{ khasi: "Ka kot", english: "Book", category: "Object" },
+{ khasi: "Ka pensil", english: "Pencil", category: "Object" },
+{ khasi: "Ka lyndoh", english: "Cup", category: "Object" },
+{ khasi: "Ka jain", english: "Cloth", category: "Object" },
+{ khasi: "Ka ting", english: "House roof", category: "Object" },
+{ khasi: "Ka riam", english: "Dress", category: "Object" },
+{ khasi: "Ka suda", english: "Chair", category: "Object" },
+{ khasi: "Ka kynjah", english: "Table", category: "Object" },
+
+// -- Daily Activities --
+{ khasi: "Bam ja", english: "Eat rice", category: "Daily Life" },
+{ khasi: "Shong ha iing", english: "Stay at home", category: "Daily Life" },
+{ khasi: "Pule kot", english: "Read a book", category: "Daily Life" },
+{ khasi: "Dem kti", english: "Wash hands", category: "Daily Life" },
+{ khasi: "Iaid lynti", english: "Walk the path", category: "Daily Life" },
+{ khasi: "Leit surok", english: "Go to road / travel", category: "Daily Life" },
+{ khasi: "Ioh thiah", english: "Go to sleep", category: "Daily Life" },
+{ khasi: "Sngap rwai", english: "Listen to music", category: "Daily Life" },
+{ khasi: "Kren mobile", english: "Talk on phone", category: "Daily Life" },
+{ khasi: "Pynkhuid iing", english: "Clean the house", category: "Daily Life" },
+
+// -- Feelings --
+{ khasi: "Nga sngewkmen", english: "I feel happy", category: "Emotion" },
+{ khasi: "Nga sngewkhia", english: "I feel worried", category: "Emotion" },
+{ khasi: "Nga sngewbymnang", english: "I feel unlucky", category: "Emotion" },
+{ khasi: "Nga sngewphylla", english: "I am surprised", category: "Emotion" },
+{ khasi: "Nga sngewthuh", english: "I understand", category: "Emotion" },
+{ khasi: "Nga sngewpang", english: "I am sick", category: "Emotion" },
+{ khasi: "Nga sngewnguh", english: "I am thankful", category: "Emotion" },
+
+// -- Traditional Items & Culture --
+{ khasi: "Ka dhara", english: "Traditional necklace", category: "Culture" },
+{ khasi: "Ka jainsem", english: "Traditional women's dress", category: "Culture" },
+{ khasi: "Ka tapmohkhlieh", english: "Head cloth", category: "Culture" },
+{ khasi: "Ka sopti", english: "Men's attire", category: "Culture" },
+{ khasi: "U syiem", english: "King / Chief", category: "Culture" },
+{ khasi: "Ka syiem sad", english: "Queen", category: "Culture" },
+{ khasi: "Ka durbar", english: "Traditional court", category: "Culture" },
+{ khasi: "Ka iing dorbar", english: "Community hall", category: "Culture" },
+{ khasi: "Ka mawbah", english: "Sacred stone", category: "Culture" },
+{ khasi: "Ka mawbynna", english: "Monolith stone", category: "Culture" },
+{ khasi: "Ka niam khasi", english: "Khasi religion", category: "Culture" },
+{ khasi: "Ka tymmen", english: "Elder", category: "Culture" },
+{ khasi: "Ka lawei", english: "Future", category: "Culture" },
+{ khasi: "Ka snam pyrkhat", english: "Blood of wisdom (heritage)", category: "Culture" },
+// -- More Verbs --
+{ khasi: "Pynpaw", english: "Show / Express", category: "Action" },
+{ khasi: "Kyrpad", english: "Pray / Request", category: "Action" },
+{ khasi: "Trei", english: "Work", category: "Action" },
+{ khasi: "Iaid shakhmat", english: "Move forward", category: "Action" },
+{ khasi: "Shon", english: "Draw / Paint", category: "Action" },
+{ khasi: "Phah", english: "Send", category: "Action" },
+{ khasi: "Pynkynriah", english: "Change / Move", category: "Action" },
+{ khasi: "Kren kham bha", english: "Speak better", category: "Action" },
+{ khasi: "Thiah", english: "Sleep", category: "Action" },
+{ khasi: "Pynmih", english: "Produce / Create", category: "Action" },
+{ khasi: "Pynsuk", english: "Simplify / Make easy", category: "Action" },
+{ khasi: "Iathuh khana", english: "Tell a story", category: "Action" },
+
+// -- School & Learning --
+{ khasi: "Ka skul", english: "School", category: "Education" },
+{ khasi: "Ka klas", english: "Classroom", category: "Education" },
+{ khasi: "Ka kot pule", english: "Textbook", category: "Education" },
+{ khasi: "Ka pensil", english: "Pencil", category: "Education" },
+{ khasi: "Ka kopi", english: "Notebook", category: "Education" },
+{ khasi: "Ka lynnong", english: "Lesson", category: "Education" },
+{ khasi: "U nonghikai", english: "Teacher", category: "Education" },
+{ khasi: "Ka eksam", english: "Exam", category: "Education" },
+{ khasi: "Ka skulbah", english: "College", category: "Education" },
+{ khasi: "Ka library", english: "Library", category: "Education" },
+{ khasi: "Ka certificate", english: "Certificate", category: "Education" },
+
+// -- Transport --
+{ khasi: "Ka kali", english: "Car", category: "Transport" },
+{ khasi: "Ka trok", english: "Truck / Bus", category: "Transport" },
+{ khasi: "Ka lieng um", english: "Boat", category: "Transport" },
+{ khasi: "Ka lieng", english: "Airplane", category: "Transport" },
+{ khasi: "Ka jingiaid kjat", english: "Walking", category: "Transport" },
+{ khasi: "Ka surok", english: "Road", category: "Transport" },
+{ khasi: "Ka jingkieng", english: "Bridge", category: "Transport" },
+{ khasi: "Ka kali ki paidbah", english: "Public transport", category: "Transport" },
+
+// -- Home Objects --
+{ khasi: "Ka sharak", english: "Lamp", category: "Object" },
+{ khasi: "Ka pliang", english: "Plate", category: "Object" },
+{ khasi: "Ka jingthiah", english: "Bed", category: "Object" },
+{ khasi: "Ka khiew", english: "Pot", category: "Object" },
+{ khasi: "Ka dieng", english: "Wood / Tree", category: "Object" },
+{ khasi: "Ka shang", english: "Pan", category: "Object" },
+{ khasi: "Ka tangon", english: "Roof beam", category: "Object" },
+{ khasi: "Ka sopti", english: "Traditional male dress", category: "Object" },
+{ khasi: "Ka jainsem", english: "Traditional female dress", category: "Object" },
+{ khasi: "Ka tapmohkhlieh", english: "Head covering", category: "Object" },
+{ khasi: "Ka dhara", english: "Gold necklace", category: "Object" },
+{ khasi: "Ka tula", english: "Cane basket", category: "Object" },
+
+// -- Emotions & Feelings --
+{ khasi: "Ka jingkmen", english: "Joy", category: "Emotion" },
+{ khasi: "Ka jingsngewsih", english: "Sadness", category: "Emotion" },
+{ khasi: "Ka jingartatien", english: "Doubt", category: "Emotion" },
+{ khasi: "Ka jingieit", english: "Love", category: "Emotion" },
+{ khasi: "Ka jingpynrem", english: "Anger / Criticism", category: "Emotion" },
+{ khasi: "Ka jingkhlad", english: "Separation", category: "Emotion" },
+{ khasi: "Ka jingsngewtynjuh", english: "Excitement", category: "Emotion" },
+{ khasi: "Ka jingpang", english: "Pain", category: "Emotion" },
+{ khasi: "Ka jingpdiang", english: "Acceptance", category: "Emotion" },
+
+// -- Clothing --
+{ khasi: "Ka jainkyrshah", english: "Shawl", category: "Clothing" },
+{ khasi: "Ka slipar", english: "Slipper", category: "Clothing" },
+{ khasi: "Ka sap", english: "Cap", category: "Clothing" },
+{ khasi: "Ka sopti khuid", english: "White shirt", category: "Clothing" },
+{ khasi: "Ka riamkhuid", english: "Clean dress", category: "Clothing" },
+{ khasi: "Ka jainphong", english: "Outer cloth", category: "Clothing" },
+{ khasi: "Ka paila", english: "Earring", category: "Clothing" },
+{ khasi: "Ka jainbynriew", english: "Cultural attire", category: "Clothing" },
+
+// -- Festivals --
+{ khasi: "Ka Shad Suk Mynsiem", english: "Dance of Peaceful Heart", category: "Festival" },
+{ khasi: "Ka Behdeinkhlam", english: "Festival of Driving Away Evil", category: "Festival" },
+{ khasi: "Ka Nongkrem Dance", english: "Royal Dance of Nongkrem", category: "Festival" },
+{ khasi: "Ka Chad Sukra", english: "Spring Dance Festival", category: "Festival" },
+{ khasi: "Ka Pomblang Nongkrem", english: "Goat Sacrifice Festival", category: "Festival" },
+{ khasi: "Ka Ka Shad Mynsiem", english: "Festival of the Soul", category: "Festival" },
+{ khasi: "Ka Seng Kut Snem", english: "Thanksgiving of Khasi Religion", category: "Festival" },
+{ khasi: "Ka Shad Rongkhla", english: "Dance of the Warriors", category: "Festival" },
+{ khasi: "Ka Niam Khasi", english: "Khasi faith celebration", category: "Festival" }
+
+  ]
+
+
+/* ------------------------
+   RENDER CARDS
+------------------------ */
+function renderCards(data){
+  const box = document.getElementById('dictionaryContainer');
+
+  box.innerHTML = data.map(entry => `
+    <div class="word-card">
+      <div>
+        <div class="khasi">${entry.khasi}</div>
+        <div>${entry.english}</div>
+      </div>
+      
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="audio-btn" onclick="playAudio('${entry.khasi}')">🔊</button>
+        <span class="category">${entry.category}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ------------------------
+   AUDIO PRONUNCIATION
+------------------------ */
+function playAudio(word) {
+  const speech = new SpeechSynthesisUtterance();
+  speech.text = word;
+  speech.lang = "en-IN";   // closest accent for Khasi
+  speech.rate = 0.90;      // slightly slower
+  window.speechSynthesis.speak(speech);
+}
+/* ------------------------
+   AUDIO PRONUNCIATION (KHASI-STYLE)
+------------------------ */
+function playAudio(word) {
+  const speech = new SpeechSynthesisUtterance();
+  speech.text = word;
+
+  // BEST voices for Khasi-like sound:
+  // Try both and choose the one you like more:
+  // speech.lang = "ne-NP";   // Nepali (closest to Khasi)
+  speech.lang = "hi-IN";      // Hindi (clear vowels)
+
+  speech.rate = 0.90;         // slower = clearer
+  speech.pitch = 1.10;        // adds Khasi-like tone
+
+  window.speechSynthesis.speak(speech);
+}
+
+/* ------------------------
+   FILTER SEARCH + CATEGORY
+------------------------ */
+function filterWords(){
+  const term = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('categorySelect').value;
+
+  const res = dictionary.filter(w => {
+    const matchText = w.khasi.toLowerCase().includes(term) || w.english.toLowerCase().includes(term);
+    const matchCat = !cat || w.category === cat;
+    return matchText && matchCat;
+  });
+
+  renderCards(res);
+}
+
+/* ------------------------
+   WORD OF THE DAY
+------------------------ */
+function setWOD(){
+  const r = dictionary[Math.floor(Math.random() * dictionary.length)];
+  document.getElementById('wordOfTheDay').innerHTML = 
+    `📘 <b>${r.khasi}</b> = ${r.english} (${r.category})`;
+}
+
+/* INITIALIZE */
+renderCards(dictionary);
+setWOD();
+</script>
+
+</body>
+</html>
